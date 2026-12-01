@@ -227,7 +227,7 @@ body {
 
 }
 
-#mensaje-busqueda:not([hidden]) {
+.mensaje-error:not([hidden]) {
     margin-top: 12px;
     padding: 10px 12px;
     border: 1px solid #fecaca;
@@ -237,6 +237,10 @@ body {
     text-align: left;
     font-size: 0.9rem;
     overflow-wrap: anywhere;
+
+    width: min(900px, 95%);
+    margin: 12px auto 16px;
+
 }
 
 .advanced-toggle {

@@ -55,6 +55,8 @@ function reiniciarFlujo() {
 }
 
 const paginasFlujo = ["pagina-1", "pag2", "pag3", "pag4"];
+const mensajeFlujo = document.getElementById("mensaje-flujo");
+
 
 //Función encargada de actualizar el indicador de pasos (navbar)
 function actualizarIndicador(pagina) {
@@ -100,6 +102,13 @@ document.querySelectorAll(".indicador-pasos [data-pagina]").forEach(function (bo
         if (pasoDestino < pasoActual) {
             mostrarPagina(destino);
             return;
+        }
+
+        if (destino === "pag2") {
+            const filas = Array.from(tabla.querySelectorAll("tr"))
+                .filter(fila => fila.querySelector('input[type="checkbox"]').checked);
+
+            if (!validarSeleccionUrls(filas)) return;
         }
 
         if (destino === "pag3" && !await window.prepararConfiguracionPorPagina()) {
@@ -353,6 +362,27 @@ const filterButtons = document.querySelectorAll(".filter-button");
 const selectAll = document.getElementById("select-all");
 const bottomSelectedCount = document.getElementById("bottom-selected-count");
 const processButton = document.getElementById("process-button");
+
+function validarSeleccionUrls(filas) {
+    mensajeFlujo.textContent = "";
+    mensajeFlujo.hidden = true;
+
+    if (filas.length === 0) {
+        mensajeFlujo.textContent = "Selecciona al menos una URL para continuar.";
+        mensajeFlujo.hidden = false;
+        mensajeFlujo.scrollIntoView({ behavior: "smooth", block: "center" });
+        return false;
+    }
+
+    if (filas.some(fila => fila.dataset.estado !== "ok")) {
+        mensajeFlujo.textContent = "Selecciona únicamente URLs con estado OK para continuar.";
+        mensajeFlujo.hidden = false;
+        mensajeFlujo.scrollIntoView({ behavior: "smooth", block: "center" });
+        return false;
+    }
+
+    return true;
+}
 
 //Analiza la URL enviada por el usuario y la añade a la tabla de resultados
 //La función async nos permite esperarla respuesta del servidor
@@ -631,6 +661,10 @@ selectAll.addEventListener("change", function () {
 
 //Boton para procesar las URLs seleccionadas y pasar a la siguiente página
 processButton.addEventListener("click", function () {
+    const filas = Array.from(tabla.querySelectorAll("tr"))
+        .filter(fila => fila.querySelector('input[type="checkbox"]').checked);
+
+    if (!validarSeleccionUrls(filas)) return;
     mostrarPagina("pag2");
 });
 
@@ -1163,27 +1197,19 @@ casillasViewport.forEach(function (casilla) {
     document.getElementById('btn-volver').addEventListener('click', () => mostrarPagina('pagina-1'));
     document.getElementById('pag3-volver').addEventListener('click', () => mostrarPagina('pag2'));
 
+
     //Función que prepara y valida la configuración antes de pasar de página
     async function prepararConfiguracionPorPagina() {
+
+        mensajeFlujo.textContent = "";
+        mensajeFlujo.hidden = true;
 
         //Obtiene las checkbox de las urls
         const filas = Array.from(tabla.querySelectorAll("tr")).filter(function (fila) {
             return fila.querySelector('input[type="checkbox"]').checked;
         });
 
-        //Debe haber al menos una url seleccionada
-        if (!filas.length) {
-            alert("Selecciona al menos una URL antes de entrar en la configuración por página.");
-            return false;
-        }
-
-        //Comprueba que todas las paginas esten ok
-        if (filas.some(function (fila) {
-            return fila.dataset.estado !== "ok";
-        })) {
-            alert("Selecciona únicamente URLs con estado OK para continuar.");
-            return false;
-        }
+        if (!validarSeleccionUrls(filas)) return false;
 
         //Obtiene los puntos de scroll
         const campos = Array.from(contenedorPuntosScroll.querySelectorAll(".puntos__valor"));
